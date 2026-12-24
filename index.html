@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Resultora V4.3</title>
+<link rel="stylesheet" href="style.css">
+</head><body>
+<div class="app">
+<header><h1>🎓 Resultora V4.3</h1><p>Student Result Management</p><button id="darkBtn" type="button">🌙</button></header>
+<section class="panel"><h2>📷 Smart Report Import</h2>
+<p class="muted">Upload a clear report photo or a PDF. Text recognition runs in your browser; internet is needed to load OCR. Review all fields before generating. Use only reports you have permission to use.</p>
+<label for="scan">Report image or PDF</label><input id="scan" type="file" accept="image/*,application/pdf">
+<div id="pages" hidden><label for="page">PDF page</label><select id="page"></select></div>
+<img id="reference" hidden alt="Uploaded report reference">
+<button id="readScan" class="primary full">Read report (OCR)</button>
+<div id="ocrStatus" role="status"></div>
+<div id="review" hidden><label for="raw">Recognized text — correct if needed</label><textarea id="raw"></textarea>
+<button id="applyScan" class="secondary full">Fill form from text</button>
+<p class="muted">This is a best-effort text import, not an exact copy of the original design. Check names, marks and maximum marks. The preview uses Resultora's layout.</p></div>
+</section>
+<section class="panel"><h2>Create Student Report</h2>
+<label for="college">Institution Name</label><input id="college" placeholder="School or college name">
+<label for="logo">Institution Logo (Optional)</label><input type="file" id="logo" accept="image/png,image/jpeg,image/webp"><img id="logoPreview" class="logo" hidden alt="Logo">
+<label for="student">Student Name</label><input id="student" placeholder="Student name">
+<label for="roll">Roll Number</label><input id="roll" placeholder="Roll number">
+<label for="course">Class / Course</label><input id="course" placeholder="Example: BSc Computer Science">
+<label for="year">Academic Year</label><input id="year" placeholder="2026-27">
+<label for="exam">Exam Type</label><select id="exam"><option value="">Select exam</option></select>
+<label for="color">Report accent</label><input id="color" type="color" value="#4338ca">
+<h3>Subject Marks</h3><div class="subject-head"><span>Subject</span><span>Marks</span><span>Out of</span><span></span></div><div id="subjects"></div>
+<button id="add" class="secondary full">+ Add Subject</button>
+<button id="generate" class="primary full">Generate Report</button><button id="reset" class="secondary full">Reset Student</button><div id="status" role="status"></div></section>
+<section id="previewPanel" class="panel" hidden><h2>Marksheet Preview</h2><div id="report"></div><button id="pdf" class="success full">🖨️ Print / Save PDF</button><button id="save" class="primary full">💾 Save Student Record</button></section>
+<section class="panel"><h2>Student Records</h2><p class="muted">Saved in this browser only. Export a CSV for backup. Avoid storing sensitive student data on shared devices.</p>
+<div class="actions"><button id="showRecords" class="secondary">View Records</button><button id="export" class="success">Export CSV</button><button id="bulk" class="secondary">Bulk Entry</button></div>
+<div id="recordsPanel" hidden><label for="search">Search Student</label><input id="search" placeholder="Name or roll number"><div id="records"></div></div></section>
+<section id="bulkPanel" class="panel" hidden><h2>Bulk Student Entry</h2><p class="muted">Uses institution, course, year and exam from the form. One row per subject. Simple CSV without commas inside fields.</p>
+<pre>Student,Roll,Subject,Marks,OutOf
+Alex,101,Maths,85,100
+Sam,102,Science,78,100</pre><textarea id="bulkData" rows="8" placeholder="Paste CSV here"></textarea><button id="import" class="primary full">Import Student Records</button></section>
+</div><div id="printArea"></div>
+
+<section class="panel" id="templatePanel"><h2>V4.3 • Visual Template Studio</h2><p class="muted">Import a blank report design as an image, or upload a PDF in Smart Report Import and use its selected page. Place fields over the design. Existing text in the background is not erased: use a blank template or cover old values with white fields.</p>
+<label>Template name<input id="tplName" value="My school template"></label>
+<div class="actions"><button id="tplUse" class="secondary">Use uploaded report page</button><button id="tplLoad" class="secondary">Load saved template</button></div>
+<label>Or upload blank template image<input type="file" id="tplImage" accept="image/png,image/jpeg,image/webp"></label>
+<div id="tplMsg" class="muted" role="status"></div>
+<div id="tplEditor" hidden>
+<div id="tplStage"></div><p class="muted">Drag a field to position it. Select a field to change size, font, or background.</p>
+<label>Field to add<select id="tplKey"><option value="college">Institution</option><option value="student">Student</option><option value="roll">Roll</option><option value="course">Class</option><option value="year">Year</option><option value="exam">Exam</option><option value="subjects">Subjects and marks</option><option value="total">Total</option><option value="percent">Percentage</option><option value="grade">Grade</option><option value="custom">Custom text</option></select></label>
+<button id="tplAdd" class="secondary full">+ Add field</button>
+<label>Selected field<select id="tplSelected"></select></label>
+<div class="tplControls"><label>Width (%)<input id="tplWidth" type="number" min="5" max="100" value="35"></label><label>Font size (% of page width)<input id="tplFont" type="number" min="1" max="12" step="0.2" value="2.5"></label></div>
+<label>Custom text<input id="tplText"></label><label>Field background<select id="tplBg"><option value="white">White (cover old text)</option><option value="transparent">Transparent</option></select></label>
+<div class="actions"><button id="tplUpdate" class="secondary">Apply field settings</button><button id="tplRemove" class="danger">Remove field</button><button id="tplSave" class="success">Save template</button><button id="tplExport" class="secondary">Export template</button></div>
+<label>Import template file<input id="tplImport" type="file" accept="application/json,.json"></label>
+<button id="tplPreview" class="primary full">Preview current student on template</button>
+<div id="tplResult" hidden><h3>Template preview</h3><div id="tplResultPage"></div><button id="tplPdf" class="success full">Print / Save template PDF</button></div>
+</div></section><div id="tplPrint"></div>
+
+
+<script src="script.js"></script>
+</body></html>
