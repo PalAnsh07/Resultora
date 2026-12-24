@@ -22,3 +22,255 @@ button{border:0;border-radius:10px;padding:12px;font-weight:bold;font-size:15px;
 
 
 #tplStage{position:relative;width:100%;touch-action:none;background:#fff;overflow:hidden;border:1px solid #94a3b8;user-select:none}#tplStage img{width:100%;display:block;pointer-events:none}.tplField{position:absolute;border:1px dashed #2563eb;background:#ffffffdd;color:#111827;cursor:move;white-space:pre-wrap;overflow:hidden;line-height:1.15;padding:1px;touch-action:none}.tplField.active{outline:2px solid #f59e0b}.tplControls{display:grid;grid-template-columns:1fr 1fr;gap:8px}#tplPrint{display:none}@media print{body.tplPrinting>#printArea{display:none!important}body.tplPrinting>#tplPrint{display:block!important}#tplPrint{width:100%;position:relative}#tplPrint img{width:100%;display:block}.tplOutput{position:absolute;color:#111827;white-space:pre-wrap;line-height:1.15;overflow:hidden;print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+/* RESULTORA V5.0 — PREMIUM UPGRADE */
+
+:root {
+  --bg: #f3f6fc;
+  --card: #ffffff;
+  --text: #172033;
+  --muted: #64748b;
+  --border: #dce3ef;
+  --input: #f8faff;
+  --accent: #5654e8;
+}
+
+body.dark {
+  --bg: #0b1020;
+  --card: #151e32;
+  --text: #f1f5ff;
+  --muted: #a5b4cf;
+  --border: #2b3650;
+  --input: #0e1628;
+  --accent: #7771ff;
+}
+
+body {
+  font-family: system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  padding-bottom: 90px;
+}
+
+.app {
+  max-width: 1100px;
+  margin: auto;
+  padding: 20px;
+}
+
+.app header {
+  background: transparent;
+  color: var(--text);
+  border-radius: 0;
+  padding: 12px 0 22px;
+}
+
+.app header h1 {
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -1px;
+}
+
+.app header p {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+#darkBtn {
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  top: 10px;
+  right: 0;
+}
+
+.panel {
+  border: 1px solid var(--border);
+  background: var(--card);
+  border-radius: 22px;
+  padding: 24px;
+  box-shadow: 0 8px 24px #00000008;
+}
+
+input, select, textarea {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 13px;
+  background: var(--input);
+  color: var(--text);
+}
+
+input:focus, select:focus, textarea:focus {
+  outline: 2px solid #7771ff;
+  outline-offset: 1px;
+}
+
+button {
+  border-radius: 12px;
+  transition: filter .15s ease;
+}
+
+button:hover {
+  filter: brightness(1.08);
+}
+
+.r5-hero {
+  background: linear-gradient(
+    135deg, #173b8c, #4338ca, #7435c9
+  );
+  color: white;
+  padding: 32px;
+  border-radius: 26px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 14px 35px #4338ca30;
+}
+
+.r5-eyebrow {
+  font-size: 11px;
+  letter-spacing: 2px;
+  color: #d5d9ff;
+  font-weight: 700;
+}
+
+.r5-hero h2 {
+  font-size: clamp(30px, 6vw, 52px);
+  line-height: 1.1;
+  letter-spacing: -1.5px;
+  margin: 16px 0;
+}
+
+.r5-hero p {
+  color: #e0e7ff;
+  line-height: 1.6;
+  max-width: 540px;
+}
+
+.r5-hero button {
+  background: white;
+  color: #3730a3;
+  margin-top: 10px;
+  padding: 15px 22px;
+}
+
+.r5-tools {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.r5-tool {
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 20px;
+  text-align: left;
+  box-shadow: 0 4px 15px #00000008;
+}
+
+.r5-icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: #6366f120;
+  font-size: 25px;
+  margin-bottom: 12px;
+}
+
+.r5-tool strong {
+  display: block;
+  font-size: 17px;
+  margin-bottom: 5px;
+}
+
+.r5-tool small {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.r5-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 8px;
+  padding-bottom: max(10px, env(safe-area-inset-bottom));
+  background: var(--card);
+  border-top: 1px solid var(--border);
+}
+
+.r5-nav button {
+  background: transparent;
+  color: var(--muted);
+  min-width: 60px;
+  font-size: 11px;
+  padding: 8px;
+}
+
+.r5-nav button.active {
+  background: #6366f119;
+  color: var(--accent);
+}
+
+.r5-nav span {
+  display: block;
+  font-size: 21px;
+  margin-bottom: 3px;
+}
+
+.r5-hidden {
+  display: none !important;
+}
+
+.r5-heading {
+  margin: 26px 0 14px;
+  letter-spacing: -.6px;
+}
+
+.r5-back {
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--border);
+  margin: 8px 0;
+}
+
+#tplStage {
+  container-type: inline-size;
+}
+
+@media (min-width: 760px) {
+  .r5-tools {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 480px) {
+  .app {
+    padding: 12px;
+  }
+
+  .r5-hero {
+    padding: 24px;
+  }
+
+  .r5-tool {
+    padding: 15px;
+  }
+
+  .panel {
+    padding: 15px;
+  }
+}
+
+@media print {
+  body {
+    padding: 0 !important;
+  }
+}
