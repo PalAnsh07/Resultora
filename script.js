@@ -1053,8 +1053,211 @@ render($("tplPrint"));
 document.body.classList.add("tplPrinting");
 window.print();
 };
-
 window.addEventListener("afterprint",()=>
 document.body.classList.remove("tplPrinting"));
 
 })();
+/* RESULTORA V5.0 — DASHBOARD UPGRADE */
+
+(function () {
+  "use strict";
+
+  const $ = id => document.getElementById(id);
+
+  const app = document.querySelector(".app");
+
+  const pages = {
+    import: $("scan").closest("section"),
+    create: $("college").closest("section"),
+    records: $("showRecords").closest("section"),
+    bulk: $("bulkPanel"),
+    template: $("templatePanel"),
+    preview: $("previewPanel")
+  };
+
+  const home = document.createElement("section");
+
+  home.id = "r5Home";
+
+  home.innerHTML = `
+    <div class="r5-hero">
+      <div class="r5-eyebrow">
+        ACADEMIC REPORT PLATFORM
+      </div>
+
+      <h2>Smarter student reports.</h2>
+
+      <p>
+        Professional report management for
+        schools, colleges and universities.
+      </p>
+
+      <button data-go="create">
+        + Create New Report
+      </button>
+    </div>
+
+    <h2 class="r5-heading">Quick Tools</h2>
+
+    <div class="r5-tools">
+
+      <button class="r5-tool" data-go="create">
+        <span class="r5-icon">📝</span>
+        <strong>Create Report</strong>
+        <small>Generate a marksheet</small>
+      </button>
+
+      <button class="r5-tool" data-go="import">
+        <span class="r5-icon">📷</span>
+        <strong>Smart Import</strong>
+        <small>Image and PDF OCR</small>
+      </button>
+
+      <button class="r5-tool" data-go="records">
+        <span class="r5-icon">📁</span>
+        <strong>Student Records</strong>
+        <small>Manage saved results</small>
+      </button>
+
+      <button class="r5-tool" data-go="template">
+        <span class="r5-icon">🎨</span>
+        <strong>Template Studio</strong>
+        <small>Design custom reports</small>
+      </button>
+
+      <button class="r5-tool" data-go="bulk">
+        <span class="r5-icon">👥</span>
+        <strong>Bulk Entry</strong>
+        <small>Import multiple students</small>
+      </button>
+
+      <button class="r5-tool" data-go="preview">
+        <span class="r5-icon">📄</span>
+        <strong>Report Preview</strong>
+        <small>Print or save PDF</small>
+      </button>
+
+    </div>
+
+    <h2 class="r5-heading">Workspace</h2>
+
+    <div class="panel">
+      <strong id="r5Count">0 saved records</strong>
+      <p class="muted">
+        Records are stored in this browser.
+      </p>
+    </div>
+  `;
+
+  app.querySelector("header").after(home);
+
+  const nav = document.createElement("nav");
+
+  nav.className = "r5-nav";
+
+  nav.innerHTML = `
+    <button data-go="home">
+      <span>⌂</span>Home
+    </button>
+
+    <button data-go="create">
+      <span>＋</span>Create
+    </button>
+
+    <button data-go="import">
+      <span>▣</span>Import
+    </button>
+
+    <button data-go="records">
+      <span>▤</span>Records
+    </button>
+
+    <button data-go="template">
+      <span>◇</span>Studio
+    </button>
+  `;
+
+  document.body.appendChild(nav);
+
+  Object.entries(pages).forEach(([key, page]) => {
+    const back = document.createElement("button");
+
+    back.type = "button";
+    back.className = "r5-back";
+    back.dataset.go = "home";
+    back.textContent = "← Dashboard";
+
+    page.prepend(back);
+  });
+
+  function updateCount() {
+    try {
+      const data = JSON.parse(
+        localStorage.getItem(
+          "resultora_v2_records"
+        ) || "[]"
+      );
+
+      $("r5Count").textContent =
+        (Array.isArray(data) ? data.length : 0)
+        + " saved records";
+
+    } catch (error) {
+      $("r5Count").textContent =
+        "Storage unavailable";
+    }
+  }
+
+  function go(page) {
+    if (page === "preview" && $("previewPanel").hidden) {
+      alert("Generate or open a report first.");
+      return;
+    }
+
+    home.classList.toggle(
+      "r5-hidden", page !== "home"
+    );
+
+    Object.entries(pages).forEach(([key, panel]) => {
+      panel.classList.toggle(
+        "r5-hidden", key !== page
+      );
+    });
+
+    if (page === "bulk") {
+      $("bulkPanel").hidden = false;
+    }
+
+    if (page === "records" &&
+        $("recordsPanel").hidden) {
+      $("showRecords").click();
+    }
+
+    nav.querySelectorAll("button").forEach(btn => {
+      btn.classList.toggle(
+        "active", btn.dataset.go === page
+      );
+    });
+
+    updateCount();
+    window.scrollTo(0, 0);
+  }
+
+  document.addEventListener("click", event => {
+    const button = event.target.closest("[data-go]");
+
+    if (button) {
+      go(button.dataset.go);
+    }
+  });
+
+  $("generate").addEventListener("click", () => {
+    if (!$("previewPanel").hidden) {
+      go("preview");
+    }
+  });
+
+  go("home");
+
+})();
+
