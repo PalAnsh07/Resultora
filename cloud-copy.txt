@@ -1,0 +1,35 @@
+(function(){
+'use strict';
+const URL='https://efsdyljjwwlergoipzsw.supabase.co';
+const KEY='sb_publishable_X7KmEOP_83AEgBsQdLb7lQ_NTvkxzBI';
+const LOCAL='resultora_v2_records';
+const app=document.querySelector('.app'), template=document.getElementById('templatePanel');
+if(!app)return;
+const style=document.createElement('style');
+style.textContent=`[hidden]{display:none!important} #authGate{max-width:420px;margin:8vh auto;padding:24px;border-radius:20px;background:#fff;color:#172033;box-shadow:0 8px 32px #0002;font:16px system-ui} #authGate input,#authGate button{box-sizing:border-box;width:100%;padding:12px;margin:6px 0;border-radius:10px;border:1px solid #aab2c0;font:inherit} #authGate button,#accountBar button{cursor:pointer;background:#4338ca;color:white;border:0;padding:12px;border-radius:10px} #authGate p{font-size:14px} #authMsg,#accountMsg{white-space:pre-wrap;overflow-wrap:anywhere} #accountBar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:12px;margin:10px auto;max-width:900px} #accountBar span{overflow-wrap:anywhere}`;
+document.head.append(style);
+const gate=document.createElement('section');gate.id='authGate';
+gate.innerHTML=`<h1>🎓 Resultora</h1><p>Sign in to open your dashboard.</p><form id="loginForm"><input id="loginEmail" type="email" placeholder="Email" autocomplete="email" required><input id="loginPass" type="password" placeholder="Password (6+ characters)" autocomplete="current-password" minlength="6" required><button type="submit">Sign in</button><button type="button" id="registerBtn">Create account</button></form><button id="googleBtn">Continue with Google</button><button id="githubBtn">Continue with GitHub</button><button id="resetPassBtn">Forgot password?</button><p id="authMsg" role="status"></p>`;
+app.before(gate);
+const bar=document.createElement('div');bar.id='accountBar';bar.hidden=true;
+bar.innerHTML='<span id="accountName"></span><button id="backupBtn">Backup</button><button id="restoreBtn">Restore</button><button id="logoutBtn">Sign out</button><span id="accountMsg" role="status"></span>';
+app.prepend(bar);
+const $=id=>document.getElementById(id);let client=null,user=null,busy=false;
+const redirect=location.origin+location.pathname;
+function show(u){user=u;gate.hidden=!!u;app.hidden=!u;if(template)template.hidden=!u;bar.hidden=!u;$('accountName').textContent=u?'Signed in: '+(u.email||u.id):'';}
+show(null);
+function message(s){$(user?'accountMsg':'authMsg').textContent=s;}
+async function run(fn){if(busy)return;busy=true;try{if(!client)throw Error('Cloud unavailable. Check internet and reload.');await fn();}catch(e){message(e.message||'Request failed.');}finally{busy=false;}}
+function creds(){if(!$('loginForm').reportValidity())throw Error('Enter email and password.');return {email:$('loginEmail').value.trim(),password:$('loginPass').value};}
+function check(r){if(r.error)throw r.error;return r.data;}
+$('loginForm').onsubmit=e=>{e.preventDefault();run(async()=>{const d=check(await client.auth.signInWithPassword(creds()));$('loginPass').value='';show(d.user);message('Signed in.');});};
+$('registerBtn').onclick=()=>run(async()=>{const d=check(await client.auth.signUp({...creds(),options:{emailRedirectTo:redirect}}));$('loginPass').value='';if(d.session)show(d.user);message(d.session?'Account created.':'Check your email to confirm your account.');});
+for(const [id,provider] of [['googleBtn','google'],['githubBtn','github']])$(id).onclick=()=>run(async()=>{check(await client.auth.signInWithOAuth({provider,options:{redirectTo:redirect}}));});
+$('resetPassBtn').onclick=()=>run(async()=>{const email=$('loginEmail').value.trim();if(!$('loginEmail').reportValidity()||!email)throw Error('Enter your email first.');check(await client.auth.resetPasswordForEmail(email,{redirectTo:redirect}));message('Check your email for the reset link.');});
+$('logoutBtn').onclick=()=>run(async()=>{check(await client.auth.signOut());show(null);message('Signed out.');});
+function valid(a){return Array.isArray(a)&&a.every(r=>r&&typeof r.student==='string'&&typeof r.roll==='string'&&Array.isArray(r.subjects)&&r.subjects.length&&r.subjects.every(s=>s&&typeof s.name==='string'&&Number.isFinite(Number(s.marks))&&Number.isFinite(Number(s.max))&&Number(s.max)>0&&Number(s.marks)>=0&&Number(s.marks)<=Number(s.max)));}
+$('backupBtn').onclick=()=>run(async()=>{const records=JSON.parse(localStorage.getItem(LOCAL)||'[]');if(!valid(records))throw Error('Invalid local records.');if(!confirm('Replace cloud backup with '+records.length+' local records?'))return;check(await client.from('resultora_backups').upsert({user_id:user.id,records,updated_at:new Date().toISOString()},{onConflict:'user_id'}));message('Backup saved.');});
+$('restoreBtn').onclick=()=>run(async()=>{const d=check(await client.from('resultora_backups').select('records,updated_at').eq('user_id',user.id).maybeSingle());if(!d)throw Error('No backup found.');if(!valid(d.records))throw Error('Invalid backup.');if(!confirm('Replace all local records with backup from '+d.updated_at+'?'))return;localStorage.setItem(LOCAL,JSON.stringify(d.records));location.reload();});
+async function init(){try{if(!window.supabase)await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';s.onload=resolve;s.onerror=reject;document.head.append(s);});client=window.supabase.createClient(URL,KEY);client.auth.onAuthStateChange((event,session)=>{if(event==='PASSWORD_RECOVERY'){show(null);gate.innerHTML='<h2>Set new password</h2><form id="newPassForm"><input id="newPass" type="password" minlength="6" required autocomplete="new-password"><button>Update password</button></form><p id="authMsg" role="status"></p>'; $('newPassForm').onsubmit=e=>{e.preventDefault();run(async()=>{check(await client.auth.updateUser({password:$('newPass').value}));location.replace(redirect);});};}else if(!document.getElementById('newPassForm'))show(session?.user||null);});const d=check(await client.auth.getSession());if(!document.getElementById('newPassForm'))show(d.session?.user||null);}catch(e){message('Cloud unavailable. Check connection and Supabase settings.');}}
+init();
+})();
